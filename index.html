@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El reto del átomo</title>
+<meta name="claude:search" content="Actividad interactiva de Física y Química para 2.º de ESO. Hay que completar tablas con número atómico, número másico, protones, neutrones y electrones de 30 átomos neutros en 6 rondas. Al final se descarga un diploma en PDF o PNG. Diseño claro en tonos pastel, parecido a un cuestionario autocorregible.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f3f6ff;--blue:#cfe0ff;--b2:#3b6fe0;--lil:#e6defa;--l2:#7a5bd0;--grn:#d6f2e2;--g2:#1f9d5a;--ink:#1d2540;--mut:#66708f;--bad:#d6455d;--line:#8fa8d8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;font-family:Lexend,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,#eaf1ff 0%,#f1ecff 55%,#e8f8ef 100%) fixed;min-height:100vh;font-size:15px}
+[hidden]{display:none!important}
+#app{max-width:1180px;margin:0 auto;padding:10px 14px 18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bar b{font-size:14px;color:var(--l2)}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:600;background:var(--b2);color:#fff;transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px #3b6fe033}
+.btn:disabled{background:#c3cade;color:#fff;cursor:not-allowed}
+.btn.g{background:var(--g2)}.btn.l{background:var(--l2)}
+.btn.s{background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:6px 12px;font-weight:500;font-size:13px}
+.btn.big{font-size:19px;padding:14px 30px;width:100%}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 28px #3b4f9a1f;padding:16px 20px}
+/* inicio */
+#start .card{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:30px 36px;margin-top:4vh}
+.hero{text-align:center}
+.hero svg.at{width:min(250px,60%);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:6px 0 2px;font-size:clamp(28px,4vw,40px);line-height:1.1;color:#27408b}
+.sub{color:var(--l2);font-weight:500;margin:0}
+.leg{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mut)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+label{display:block;font-weight:500;font-size:14px;margin:12px 0 4px}
+.f input{width:100%;font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;background:#fbfcff}
+.intro{background:var(--lil);border-radius:12px;padding:12px 14px;line-height:1.5;margin:0 0 6px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin:6px 0}
+.resume{background:var(--grn);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.resume .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+/* juego */
+.top{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px 18px;align-items:center;padding:10px 16px}
+.top .nm{font-weight:600}
+.stat small{display:block;color:var(--mut);font-size:11px}.stat b{font-size:17px}
+.prog{height:9px;background:#e3e8f6;border-radius:9px;overflow:hidden;grid-column:1/-1}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6f9be8,#8fd3ae);transition:width .5s}
+.dots{display:flex;gap:6px;grid-column:1/-1}
+.dots span{flex:1;text-align:center;font-size:12px;padding:3px 0;border-radius:8px;background:#e3e8f6;color:#8590ab;font-weight:500}
+.dots .done{background:#a8e3c1;color:#0f5a33}.dots .cur{background:var(--b2);color:#fff;box-shadow:0 3px 10px #3b6fe055}
+.tbl{margin-top:10px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--blue);color:#14224d;font-weight:700;border:1.5px solid var(--line);padding:8px 6px;font-size:13.5px}
+td{border:1.5px solid var(--line);text-align:center;padding:0;height:46px;font-weight:600;font-size:17px;color:#000}
+td.sym{font-size:19px;background:#f6f8ff}
+.cell{position:relative;height:100%}
+.cell input{width:100%;height:46px;border:0;background:transparent;text-align:center;font:600 17px Lexend,sans-serif;color:#1d5fd0}
+.cell::after{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-weight:700}
+.cell.ok{background:#d3f4e1}.cell.ok::after{content:"✓";color:var(--g2)}
+.cell.bad{background:#fcd9de}.cell.bad::after{content:"✗";color:var(--bad)}
+.cell.empty{background:#fff3c4}
+.cell.ok{animation:pop .45s}
+@keyframes pop{50%{transform:scale(1.07)}}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.msg{flex:1;min-width:220px;padding:9px 13px;border-radius:12px;background:#eef2ff;font-weight:500;min-height:40px}
+.msg.win{background:var(--grn);color:#0f5a33}
+/* modales */
+.ov{position:fixed;inset:0;background:#1d254066;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px 24px}
+.modal h2{margin:0 0 10px;color:#27408b}
+.rel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rel div{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.rel b{display:block;font-size:17px;margin-bottom:2px}
+.r1{background:#d9e6ff}.r2{background:#dcf4e6}.r3{background:#ece3ff}.r4{background:#ffe3e6}
+.ex{margin-top:12px;background:#f7f9ff;border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.6}
+/* final */
+.hd{text-align:center}.hd h1{font-size:clamp(24px,3.4vw,34px)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.sum div{background:#f3f6ff;border-radius:12px;padding:9px 12px}
+.sum small{color:var(--mut);display:block;font-size:11.5px}.sum b{font-size:16px}
+.sum .hl{background:var(--grn)}
+.bk{width:100%;border-collapse:collapse;min-width:0;margin-bottom:12px}
+.bk th,.bk td{height:auto;padding:6px;font-size:14px;font-weight:500}
+.dipwrap canvas{width:100%;border-radius:8px;box-shadow:0 6px 22px #3b4f9a33;display:block}
+.hint{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
+@media(max-width:760px){#start .card{grid-template-columns:1fr;padding:20px}.top{grid-template-columns:1fr 1fr}.rel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cp{text-align:center;font-size:12px;color:var(--mut);margin:14px 0 0}
+@page{size:A4 landscape;margin:0}
+@media print{#topbar,#start,#game,.cp,#end>*:not(.dipwrap),.noprint{display:none!important}#app{padding:0;max-width:none}#end .card{box-shadow:none;padding:0}.dipwrap canvas{width:297mm;height:210mm;box-shadow:none;border-radius:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="atom" viewBox="-60 -60 120 120"><g fill="none" stroke="#7b9be8" stroke-width="2.2"><ellipse rx="52" ry="19"/><ellipse rx="52" ry="19" transform="rotate(60)"/><ellipse rx="52" ry="19" transform="rotate(120)"/></g><circle r="10" fill="#e8707a"/><circle cx="-6" cy="5" r="7" fill="#9aa5b8"/><circle cx="6" cy="-5" r="7" fill="#e8707a"/><circle cx="3" cy="8" r="6" fill="#9aa5b8"/><circle cx="52" r="5" fill="#4a7cf0"/><circle cx="52" r="5" fill="#4a7cf0" transform="rotate(60) scale(-1,1)"/><circle cx="-52" r="5" fill="#4a7cf0" transform="rotate(120)"/></symbol></svg>
+<canvas id="cf"></canvas>
+<div id="app">
+<div class="bar" id="topbar"><b>⚛ El reto del átomo</b><div><button class="btn s" id="fs">⛶ Pantalla completa</button> <button class="btn s" id="rs" hidden>↺ Reiniciar</button></div></div>
+
+<section id="start"><div class="card">
+ <div class="hero"><svg class="at" aria-hidden="true"><use href="#atom"/></svg>
+ <h1>El reto del átomo</h1><p class="sub">Número atómico, número másico y partículas subatómicas.</p>
+ <div class="leg"><span><i class="dot" style="background:#e8707a"></i>Protón</span><span><i class="dot" style="background:#9aa5b8"></i>Neutrón</span><span><i class="dot" style="background:#4a7cf0"></i>Electrón</span></div></div>
+ <div class="f">
+  <div id="resume" class="resume" hidden><span id="rtxt"></span><div class="row"><button class="btn g" id="cont">Continuar actividad</button><button class="btn s" id="fresh">Empezar de nuevo</button></div></div>
+  <p class="intro">¡Bienvenido al reto del átomo! Tendrás que demostrar tus conocimientos sobre la estructura atómica completando 30 átomos neutros repartidos en 6 rondas. ¿Serás capaz de conseguir tu diploma?</p>
+  <label for="nm">Nombre y apellidos</label><input id="nm" autocomplete="off" maxlength="60">
+  <label for="cu">Curso y grupo</label><input id="cu" autocomplete="off" maxlength="20" placeholder="Por ejemplo: 2.º ESO B">
+  <div class="err" id="serr"></div>
+  <button class="btn big" id="go">Comenzar actividad</button>
+ </div></div></section>
+
+<section id="game" hidden>
+ <div class="card top">
+  <div><small style="color:var(--mut)">Alumno/a</small><div class="nm" id="gname"></div></div>
+  <div class="stat"><small>Ronda</small><b id="gr"></b></div>
+  <div class="stat"><small>Átomos completados</small><b id="ga"></b></div>
+  <div class="stat"><small>Aciertos al 1.er intento</small><b id="gf"></b></div>
+  <div class="stat"><small>Tiempo</small><b id="time">00:00</b></div>
+  <div class="prog"><i id="pb"></i></div><div class="dots" id="dots"></div>
+ </div>
+ <div class="card tbl"><div class="wrap"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="acts"><button class="btn" id="chk">Comprobar respuestas</button><div class="msg" id="msg">Completa las casillas vacías y pulsa «Comprobar respuestas».</div><button class="btn g" id="next" disabled>Siguiente ronda</button><button class="btn s" id="help">💡 Necesito ayuda</button></div>
+ </div>
+</section>
+
+<section id="end" hidden><div class="card">
+ <div class="hd noprint"><h1>¡Enhorabuena! Has superado el reto del átomo.</h1></div>
+ <div class="sum noprint" id="sum"></div>
+ <div class="wrap noprint"><table class="bk"><thead><tr><th>Ronda</th><th>Aciertos al 1.er intento</th><th>Casillas corregidas</th></tr></thead><tbody id="bk"></tbody></table></div>
+ <div class="dipwrap"><canvas id="dip"></canvas></div>
+ <div class="acts noprint"><button class="btn" id="pdf">Descargar diploma en PDF</button><button class="btn l" id="png">Descargar diploma en PNG</button><button class="btn s" id="prt">🖨 Imprimir</button><span class="hint" id="dmsg"></span></div>
+ <p class="hint noprint">Si el botón de imprimir no abre el diálogo, descarga el PDF e imprímelo desde tu equipo.</p>
+</div></section>
+<p class="cp">© 2026 Samuel Aarón López Melián. Todos los derechos reservados.</p>
+</div>
+
+<div class="ov" id="hm" hidden><div class="modal" role="dialog" aria-label="Ayuda">
+ <h2>Recuerda las relaciones clave</h2>
+ <div class="rel"><div class="r1"><b>Z = protones</b>El número atómico indica cuántos protones tiene el átomo.</div><div class="r2"><b>protones = electrones</b>En un átomo neutro hay tantos protones como electrones.</div><div class="r3"><b>A = protones + neutrones</b>El número másico es la suma de protones y neutrones.</div><div class="r4"><b>neutrones = A − Z</b>Para calcular los neutrones, restamos A − Z.</div></div>
+ <div class="ex"><b>Ejemplo resuelto: rubidio-85 (Rb)</b><br>Z = 37 → <span style="color:#3b6fe0">37 protones</span> y <span style="color:#1f9d5a">37 electrones</span><br>A = 85 → neutrones = 85 − 37 = <span style="color:#d6455d">48 neutrones</span></div>
+ <div class="acts"><button class="btn" id="hc">Entendido</button></div></div></div>
+<div class="ov" id="rm" hidden><div class="modal" style="max-width:420px" role="dialog" aria-label="Reiniciar">
+ <h2>¿Reiniciar la actividad?</h2><p>Se borrarán el progreso, las respuestas y el tiempo. Esta acción no se puede deshacer.</p>
+ <div class="acts"><button class="btn s" id="rn">Cancelar</button><button class="btn" style="background:var(--bad)" id="ry">Sí, reiniciar</button></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ATOMS=[["H",1,1],["He",2,4],["Li",3,7],["Be",4,9],["B",5,11],["C",6,12],["N",7,14],["O",8,16],["F",9,19],["Ne",10,20],["Na",11,23],["Mg",12,24],["Al",13,27],["Si",14,28],["P",15,31],["S",16,32],["Cl",17,35],["Ar",18,40],["K",19,39],["Ca",20,40],["Sc",21,45],["Ti",22,48],["Cr",24,52],["Mn",25,55],["Fe",26,56],["Co",27,59],["Ni",28,58],["Cu",29,63],["Zn",30,64],["Br",35,79]];
+const COLS=[["Z","Número atómico (Z)"],["A","Número másico (A)"],["p","Protones"],["n","Neutrones"],["e","Electrones"]];
+const COMBOS=[["Z","A"],["Z","n"],["A","p"],["A","e"],["p","n"],["n","e"],["A","n"]];
+const WIN=["¡Primera ronda superada! Buen comienzo.","¡Ritmo excelente! Ya dominas las partículas.","¡Mitad del camino! Los átomos no tienen secretos para ti.","¡Qué precisión! Sigue así, queda muy poco.","¡Casi lo tienes! Una ronda más y el diploma es tuyo.","¡Reto completado! Eres una auténtica científica o científico."];
+const KEY="atomo_reto_v1";
+let s=null,last=0,tc=0,running=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const loadS=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const show=id=>{["start","game","end"].forEach(x=>$(x).hidden=x!==id);$("rs").hidden=id==="start"};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const truth=g=>{const a=ATOMS[s.order[g]];return{Z:a[1],A:a[2],p:a[1],n:a[2]-a[1],e:a[1]}};
+const inputsOf=g=>COLS.map(c=>c[0]).filter(k=>!COMBOS[s.combos[g]].includes(k));
+const rOf=key=>Math.floor(+key.split(".")[0]/5);
+const fmt=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,"0");return(h?h+":":"")+p(m)+":"+p(x)};
+const fmtL=ms=>{const t=Math.round(ms/1000),m=Math.floor(t/60);return m+" min "+t%60+" s"};
+const okN=()=>Object.keys(s.ok).length;
+const grade=()=>(okN()/90*10).toFixed(2).replace(".",",");
+const roundDone=r=>{let n=0;for(let g=r*5;g<r*5+5;g++)inputsOf(g).forEach(k=>{if(s.locked[g+"."+k])n++});return n===15};
+
+function newGame(name,course){
+  let c=[];for(let i=0;i<4;i++)c=c.concat([0,1,2,3,4,5,6]);c.push(Math.floor(Math.random()*7),Math.floor(Math.random()*7));
+  s={name,course,order:shuf([...Array(30).keys()]),combos:shuf(c),round:0,cells:{},tried:{},ok:{},locked:{},status:{},help:0,elapsed:0,finished:false,date:null};
+  // comprobación de unicidad: cada combinación determina Z, A, p, n y e
+  for(let g=0;g<30;g++){const t=truth(g),k=COMBOS[s.combos[g]];if(!isUnique(t,k))throw new Error("ejercicio ambiguo")}
+  save();enter();
+}
+function isUnique(t,k){const sols=new Set();for(let Z=1;Z<=40;Z++)for(let A=Z;A<=90;A++){const v={Z,A,p:Z,n:A-Z,e:Z};if(k.every(x=>v[x]===t[x]))sols.add(Z+"/"+A)}return sols.size===1}
+function enter(){last=Date.now();running=true;if(s.finished){renderEnd();show("end")}else{show("game");renderRound()}}
+
+function renderRound(){
+  const r=s.round,g0=r*5;
+  $("th").innerHTML="<th>Símbolo</th>"+COLS.map(c=>"<th>"+c[1]+"</th>").join("");
+  let h="";
+  for(let i=0;i<5;i++){const g=g0+i,a=ATOMS[s.order[g]],t=truth(g),gv=COMBOS[s.combos[g]];
+    h+="<tr><td class='sym'>"+a[0]+"</td>"+COLS.map(([k,l])=>{
+      if(gv.includes(k))return"<td>"+t[k]+"</td>";
+      const key=g+"."+k,st=s.status[key]||"",lk=s.locked[key];
+      return"<td><div class='cell "+st+"'><input inputmode='numeric' maxlength='3' autocomplete='off' data-g='"+g+"' data-k='"+k+"' aria-label='"+a[0]+": "+l+"' value='"+(s.cells[key]||"")+"'"+(lk?" readonly":"")+"></div></td>"}).join("")+"</tr>"}
+  $("tb").innerHTML=h;
+  const done=roundDone(r);
+  $("next").disabled=!done;$("next").textContent=r===5?"Ver resultados":"Siguiente ronda";
+  $("msg").className="msg"+(done?" win":"");
+  $("msg").textContent=done?WIN[r]:"Completa las casillas vacías y pulsa «Comprobar respuestas».";
+  hdr();
+  const f=document.querySelector("#tb input:not([readonly])");if(f)f.focus();
+}
+function hdr(){
+  $("gname").textContent=s.name;$("gr").textContent="Ronda "+(s.round+1)+" de 6";
+  let n=0;for(let g=0;g<30;g++)if(inputsOf(g).every(k=>s.locked[g+"."+k]))n++;
+  $("ga").textContent=n+" / 30";$("gf").textContent=okN()+" / 90";$("pb").style.width=(n/30*100)+"%";
+  $("dots").innerHTML=[0,1,2,3,4,5].map(r=>"<span class='"+(roundDone(r)?"done":r===s.round?"cur":"")+"'>Ronda "+(r+1)+"</span>").join("");
+  $("time").textContent=fmt(s.elapsed);
+}
+function setSt(inp,st){const c=inp.parentNode;c.className="cell "+st;if(st==="ok"){void c.offsetWidth}}
+
+$("tb").addEventListener("input",e=>{const i=e.target;if(i.tagName!=="INPUT")return;
+  i.value=i.value.replace(/\D/g,"").slice(0,3);const key=i.dataset.g+"."+i.dataset.k;
+  s.cells[key]=i.value;delete s.status[key];setSt(i,"");save()});
+$("tb").addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;e.preventDefault();
+  const all=[...document.querySelectorAll("#tb input:not([readonly])")],i=all.indexOf(e.target);
+  (all[i+1]||$("chk")).focus()});
+
+$("chk").onclick=()=>{
+  const r=s.round;let empty=0;
+  document.querySelectorAll("#tb input").forEach(inp=>{
+    const g=+inp.dataset.g,k=inp.dataset.k,key=g+"."+k;if(s.locked[key])return;
+    const v=inp.value.trim();
+    if(v===""){s.status[key]="empty";empty++;setSt(inp,"empty");return}
+    const first=!s.tried[key];s.tried[key]=1;
+    if(+v===truth(g)[k]){s.locked[key]=1;s.status[key]="ok";if(first)s.ok[key]=1;inp.readOnly=true;setSt(inp,"ok")}
+    else{s.status[key]="bad";setSt(inp,"bad")}
+  });
+  let x=0;for(let g=r*5;g<r*5+5;g++)inputsOf(g).forEach(k=>{if(s.locked[g+"."+k])x++});
+  const m=$("msg");
+  if(x===15){m.className="msg win";m.textContent=WIN[r];$("next").disabled=false;$("next").focus();confetti(r===5?160:90)}
+  else{const op=x>=12?"¡Muy bien!":x>=8?"¡Buen trabajo!":x>=1?"¡Vas por buen camino!":"Todavía no hay aciertos, ¡ánimo!";
+    m.className="msg";m.textContent=op+" Has acertado "+x+" de las 15 casillas. Revisa las "+(15-x)+" restantes."+(empty?" Hay casillas sin rellenar.":"")}
+  save();hdr();
+};
+$("next").onclick=()=>{if(s.round<5){s.round++;save();renderRound()}else finish()};
+function finish(){s.finished=true;s.date=new Date().toISOString();save();renderEnd();show("end");confetti(260)}
+
+function renderEnd(){
+  const ok=okN(),tried=Object.keys(s.tried).length,fixed=tried-ok;
+  const items=[["Nombre y apellidos",s.name],["Curso y grupo",s.course],["Átomos completados","30/30"],["Rondas superadas","6/6"],["Aciertos al 1.er intento",ok+" / 90"],["Porcentaje de aciertos",Math.round(ok/90*100)+" %"],["Respuestas que necesitaron corrección",fixed],["Consultas de ayuda",s.help],["Tiempo total",fmtL(s.elapsed)],["Calificación final",grade()+" / 10"]];
+  $("sum").innerHTML="";items.forEach((it,i)=>{const d=document.createElement("div");if(i===9)d.className="hl";const a=document.createElement("small"),b=document.createElement("b");a.textContent=it[0];b.textContent=it[1];d.append(a,b);$("sum").append(d)});
+  let h="";for(let r=0;r<6;r++){const o=Object.keys(s.ok).filter(k=>rOf(k)===r).length;h+="<tr><td>Ronda "+(r+1)+"</td><td>"+o+" / 15</td><td>"+(15-o)+"</td></tr>"}
+  $("bk").innerHTML=h;drawDiploma($("dip"));
+}
+
+/* ---------- diploma ---------- */
+function wrapT(c,t,mw){const w=t.split(" ");let l="",o=[];w.forEach(x=>{const n=l?l+" "+x:x;if(c.measureText(n).width>mw&&l){o.push(l);l=x}else l=n});o.push(l);return o}
+function atomC(c,x,y,r,col){c.save();c.translate(x,y);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=r/20;
+  for(let i=0;i<3;i++){c.save();c.rotate(i*Math.PI/3);c.beginPath();c.ellipse(0,0,r,r*.36,0,0,7);c.stroke();const t=i*2.2+.7;c.beginPath();c.arc(r*Math.cos(t),r*.36*Math.sin(t),r/11,0,7);c.fill();c.restore()}
+  c.fillStyle="#e8707a";c.beginPath();c.arc(0,0,r/7,0,7);c.fill();c.fillStyle="#9aa5b8";c.beginPath();c.arc(r/11,r/10,r/9,0,7);c.fill();c.restore()}
+async function drawDiploma(cv){
+  try{await document.fonts.load("700 60px Lexend");await document.fonts.load("400 40px Lexend")}catch(e){}
+  const W=cv.width=2246,H=cv.height=1588,c=cv.getContext("2d"),F="Lexend,'Segoe UI',Arial,sans-serif";
+  const T=(t,y,sz,w,col,x)=>{c.font=w+" "+sz+"px "+F;c.fillStyle=col;c.textAlign="center";c.textBaseline="alphabetic";c.fillText(t,x===undefined?W/2:x,y)};
+  c.fillStyle="#fcfdff";c.fillRect(0,0,W,H);
+  const gd=c.createLinearGradient(0,0,W,H);gd.addColorStop(0,"#d9e6ff");gd.addColorStop(.5,"#f4efff");gd.addColorStop(1,"#dcf4e6");c.globalAlpha=.55;c.fillStyle=gd;c.fillRect(0,0,W,H);c.globalAlpha=1;
+  c.globalAlpha=.07;atomC(c,W/2,H/2+40,620,"#3b6fe0");c.globalAlpha=1;
+  const gold=c.createLinearGradient(0,0,W,0);gold.addColorStop(0,"#b88a2e");gold.addColorStop(.5,"#f0d68a");gold.addColorStop(1,"#b88a2e");
+  c.strokeStyle=gold;c.lineWidth=12;c.strokeRect(40,40,W-80,H-80);
+  c.strokeStyle="#6f9be8";c.lineWidth=7;c.strokeRect(66,66,W-132,H-132);
+  c.strokeStyle="#a48be0";c.lineWidth=4;c.strokeRect(86,86,W-172,H-172);
+  [[205,205],[W-205,205],[205,H-205],[W-205,H-205]].forEach((p,i)=>atomC(c,p[0],p[1],92,i%2?"#a48be0":"#5b7fd6"));
+  try{c.letterSpacing="7px"}catch(e){}
+  T("DIPLOMA DE SUPERACIÓN",330,98,"700","#27408b");
+  try{c.letterSpacing="0px"}catch(e){}
+  T("El reto del átomo",430,70,"600","#7a5bd0");
+  T("Física y Química",495,42,"400","#66708f");
+  T("Se otorga a",585,38,"400","#66708f");
+  let sz=130;c.font="700 "+sz+"px "+F;while(c.measureText(s.name).width>1500&&sz>50){sz-=4;c.font="700 "+sz+"px "+F}
+  T(s.name,725,sz,"700","#1d2540");
+  c.strokeStyle=gold;c.lineWidth=5;c.beginPath();c.moveTo(W/2-700,755);c.lineTo(W/2+700,755);c.stroke();
+  T("Curso y grupo: "+s.course,822,46,"500","#27408b");
+  c.font="400 42px "+F;const tx="Por haber completado satisfactoriamente los 30 ejercicios de estructura atómica, demostrando sus conocimientos sobre el número atómico, el número másico y las partículas subatómicas de los átomos neutros.";
+  wrapT(c,tx,1560).forEach((l,i)=>T(l,905+i*60,42,"400","#33405f"));
+  const bx=300,by=1100,bw=W-600,bh=250;
+  c.fillStyle="#eef3ff";c.strokeStyle="#6f9be8";c.lineWidth=4;c.beginPath();c.roundRect(bx,by,bw,bh,28);c.fill();c.stroke();
+  const it=[["Aciertos al primer intento",okN()+"/90"],["Calificación",grade()+"/10"],["Tiempo empleado",fmtL(s.elapsed)],["Ayudas utilizadas",String(s.help)],["Actividad completada","100 %"]];
+  const cw=bw/3;it.forEach((v,i)=>{const col=i<3?i:i-3,row=i<3?0:1,cx=i<3?bx+cw*col+cw/2:bx+bw/2+(col?cw/2:-cw/2);
+    const cy=by+(row?150:50);T(v[0],cy+30,31,"400","#66708f",cx);T(v[1],cy+82,50,"700","#27408b",cx)});
+  const d=new Date(s.date||Date.now()).toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  T("Fecha de realización: "+d,1435,38,"500","#66708f");
+  T("© 2026 Samuel Aarón López Melián. Todos los derechos reservados.",1480,26,"400","#8590ab");
+}
+async function saveFile(name,blob){
+  try{const d=window.claude&&await window.claude.use("downloads");
+    if(d){await d.save({filename:name,data:blob});return true}}catch(e){if(e&&e.code==="declined")return false}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return true}
+const baseName=()=>"Diploma_Atomo_"+s.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+$("png").onclick=async()=>{await drawDiploma($("dip"));$("dip").toBlob(async b=>{if(await saveFile(baseName()+".png",b))$("dmsg").textContent="PNG listo."})};
+$("pdf").onclick=async()=>{
+  if(!window.jspdf){$("dmsg").textContent="No se pudo cargar la librería de PDF. Comprueba la conexión y recarga la página.";return}
+  await drawDiploma($("dip"));
+  const pdf=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+  pdf.addImage($("dip").toDataURL("image/jpeg",.95),"JPEG",0,0,297,210);
+  if(await saveFile(baseName()+".pdf",pdf.output("blob")))$("dmsg").textContent="PDF listo."};
+$("prt").onclick=()=>{try{window.print()}catch(e){}};
+
+/* ---------- ayuda, reinicio, pantalla completa ---------- */
+$("help").onclick=()=>{s.help++;save();$("hm").hidden=false;$("hc").focus()};
+$("hc").onclick=()=>{$("hm").hidden=true};
+$("rs").onclick=()=>{$("rm").hidden=false;$("rn").focus()};
+$("rn").onclick=()=>{$("rm").hidden=true};
+$("ry").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}s=null;running=false;$("rm").hidden=true;$("resume").hidden=true;show("start")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("hm").hidden=true;$("rm").hidden=true}});
+$("fs").onclick=()=>{try{Promise.resolve(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}catch(e){}};
+
+/* ---------- inicio y reanudación ---------- */
+$("go").onclick=()=>{const n=$("nm").value.trim(),c=$("cu").value.trim();
+  if(n.length<3||!n.includes(" ")){$("serr").textContent="Escribe tu nombre y apellidos.";return}
+  if(!c){$("serr").textContent="Indica tu curso y grupo.";return}
+  $("serr").textContent="";newGame(n,c)};
+$("cont").onclick=()=>{s=loadS();enter()};
+$("fresh").onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}$("resume").hidden=true};
+(function init(){const v=loadS();
+  if(v&&v.name&&v.order&&v.order.length===30){$("rtxt").textContent=v.finished?"Hay una actividad terminada de "+v.name+".":"Tienes una actividad guardada de "+v.name+" (ronda "+(v.round+1)+" de 6).";$("resume").hidden=false}})();
+
+setInterval(()=>{if(!s||!running||s.finished||$("game").hidden)return;const n=Date.now();s.elapsed+=n-last;last=n;$("time").textContent=fmt(s.elapsed);if(++tc%5===0)save()},1000);
+document.addEventListener("visibilitychange",()=>{if(s&&!s.finished)save();last=Date.now()});
+
+/* ---------- confeti ---------- */
+function confetti(n){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=$("cf"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const cl=["#6f9be8","#a48be0","#7fd1a3","#f0d68a","#e8707a","#ffffff"];
+  const P=Array.from({length:n},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,w:6+Math.random()*7,c:cl[Math.floor(Math.random()*cl.length)],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  const t0=performance.now();
+  (function f(t){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore()});
+    if(t-t0<3200)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})(t0);
+}
+</script>
+</body>
+</html>
